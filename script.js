@@ -485,8 +485,10 @@ function startCounters() {
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver((entries) => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -60px 0px', threshold: 0.1 });
+    }, { rootMargin: '0px 0px 40px 0px', threshold: 0.01 });
     grid.querySelectorAll('.scroll-reveal').forEach(el => obs.observe(el));
+  } else {
+    grid.querySelectorAll('.scroll-reveal').forEach(el => el.classList.add('visible'));
   }
 })();
 
@@ -498,6 +500,15 @@ function startCounters() {
   const grid = document.getElementById('certsGrid');
   if (!grid) return;
 
+  const placeholderSVG = `<div class="cert-img-placeholder" aria-hidden="true">
+           <svg viewBox="0 0 80 60" fill="none">
+             <rect x="4" y="4" width="72" height="52" rx="4" stroke="#FFD60A" stroke-width="1.5"/>
+             <circle cx="40" cy="24" r="10" stroke="#FFD60A" stroke-width="1.5"/>
+             <path d="M20 50c0-11 40-11 40 0" stroke="#FFD60A" stroke-width="1.5"/>
+             <path d="M32 38l3 3 7-7" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+           </svg>
+         </div>`;
+
   CONFIG.certificates.forEach((cert, i) => {
     const card = document.createElement('article');
     card.className = 'cert-card scroll-reveal';
@@ -507,15 +518,8 @@ function startCounters() {
     card.style.transitionDelay = `${(i % 4) * 0.08}s`;
 
     const imgHTML = cert.imgSrc
-      ? `<img src="${escapeAttr(cert.imgSrc)}" alt="Certificate: ${escapeAttr(cert.title)}" class="cert-img" loading="lazy" />`
-      : `<div class="cert-img-placeholder" aria-hidden="true">
-           <svg viewBox="0 0 80 60" fill="none">
-             <rect x="4" y="4" width="72" height="52" rx="4" stroke="#FFD60A" stroke-width="1.5"/>
-             <circle cx="40" cy="24" r="10" stroke="#FFD60A" stroke-width="1.5"/>
-             <path d="M20 50c0-11 40-11 40 0" stroke="#FFD60A" stroke-width="1.5"/>
-             <path d="M32 38l3 3 7-7" stroke="#C8FF00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-           </svg>
-         </div>`;
+      ? `<img src="${escapeAttr(cert.imgSrc)}" alt="Certificate: ${escapeAttr(cert.title)}" class="cert-img" width="800" height="600" loading="lazy" decoding="async" />`
+      : placeholderSVG;
 
     card.innerHTML = `
       <div class="cert-img-wrap">${imgHTML}</div>
@@ -525,6 +529,14 @@ function startCounters() {
         ${cert.date ? `<p class="cert-date">Completed: ${escapeHTML(cert.date)}</p>` : ''}
         <span class="cert-cta">VIEW CERTIFICATE ↗</span>
       </div>`;
+
+    const imgEl = card.querySelector('.cert-img');
+    if (imgEl) {
+      imgEl.addEventListener('error', () => {
+        const wrap = card.querySelector('.cert-img-wrap');
+        if (wrap) wrap.innerHTML = placeholderSVG;
+      });
+    }
 
     /* Open modal on click or Enter/Space */
     const openModal = () => openCertModal(cert);
@@ -540,8 +552,10 @@ function startCounters() {
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver((entries) => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -60px 0px', threshold: 0.1 });
+    }, { rootMargin: '0px 0px 40px 0px', threshold: 0.01 });
     grid.querySelectorAll('.scroll-reveal').forEach(el => obs.observe(el));
+  } else {
+    grid.querySelectorAll('.scroll-reveal').forEach(el => el.classList.add('visible'));
   }
 })();
 
@@ -586,13 +600,13 @@ function openCertModal(cert) {
   }
 
   certModal.classList.add('open');
-  document.body.style.overflow = 'hidden';
+  document.body.classList.add('modal-open');
   certModal.focus();
 }
 
 function closeCertModal() {
   certModal?.classList.remove('open');
-  document.body.style.overflow = '';
+  document.body.classList.remove('modal-open');
 }
 
 modalClose?.addEventListener('click', closeCertModal);

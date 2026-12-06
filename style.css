@@ -60,7 +60,8 @@ body {
   overflow-wrap: break-word;
 }
 
-body.nav-open { overflow: hidden; }
+body.nav-open,
+body.modal-open { overflow: hidden; }
 
 @media (hover: none) {
   body { cursor: auto; }
@@ -487,14 +488,6 @@ ul, ol { list-style: none; }
   flex-direction: column;
   position: relative;
   overflow: hidden;
-}
-
-/* Hero mobile fix: prevent clipping and allow natural scroll */
-@media (max-width: 900px) {
-  .hero {
-    min-height: auto;
-    overflow: visible;
-  }
 }
 
 /* Background grid */
@@ -1227,7 +1220,7 @@ ul, ol { list-style: none; }
   background: linear-gradient(135deg, #0a0a10, #111118);
   position: relative;
 }
-.cert-img { width: 100%; height: 100%; object-fit: cover; }
+.cert-img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .cert-img-placeholder {
   width: 100%;
   height: 100%;
@@ -1775,7 +1768,8 @@ ul, ol { list-style: none; }
   .portrait-badge {
     font-size: 0.52rem;
     padding: 0.4em 0.75em;
-    max-width: calc(100vw - 3rem);
+    width: max-content;
+    max-width: calc(100vw - 2.5rem);
     white-space: normal;
     text-align: center;
     line-height: 1.4;
@@ -1804,6 +1798,7 @@ ul, ol { list-style: none; }
   
   .modal-overlay { padding: 0.75rem; }
   .modal-inner { max-height: 92dvh; border-radius: var(--radius); }
+  .modal-img-wrap { min-height: 180px; }
   .modal-info { padding: 1rem; }
   .modal-close { top: 0.6rem; right: 0.6rem; width: 44px; height: 44px; }
   
